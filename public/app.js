@@ -167,3 +167,48 @@ for (const formulario of [cadastro, consulta]) {
     enviar(formulario);
   });
 }
+
+function restringirCaracteres(campo, proibidos, mensagem) {
+  let anterior = '';
+
+  campo.addEventListener('beforeinput', evento => {
+    if (evento.isComposing || !evento.cancelable || !evento.data) return;
+
+    if (proibidos.test(evento.data)) {
+      evento.preventDefault();
+      avisar(campo, mensagem);
+    }
+  });
+
+  // Proteção adicional para preenchimentos automáticos.
+  function conferir() {
+    if (proibidos.test(campo.value)) {
+      campo.value = anterior;
+      avisar(campo, mensagem);
+    } else {
+      anterior = campo.value;
+    }
+  }
+
+  cadastro.addEventListener('input', evento => {
+    if (evento.target === campo && !evento.isComposing) conferir();
+  });
+
+  campo.addEventListener('compositionend', conferir);
+
+  cadastro.addEventListener('reset', () => {
+    anterior = '';
+  });
+}
+
+restringirCaracteres(
+  cadastro.elements.nome,
+  /[^\p{L}\p{M}\s'’-]/u,
+  'Use apenas letras, espaços, hífens ou apóstrofos.'
+);
+
+restringirCaracteres(
+  cpf,
+  /[^\d.\s-]/,
+  'Use apenas números, pontos ou hífen no CPF.'
+);
