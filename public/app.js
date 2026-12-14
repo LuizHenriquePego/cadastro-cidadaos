@@ -46,18 +46,49 @@ function validar(campo) {
   }
 }
 
+cpf.addEventListener('beforeinput', evento => {
+  if (!evento.data || !evento.cancelable) return;
+
+  const { value, selectionStart, selectionEnd } = cpf;
+
+  const novoTexto =
+    value.slice(0, selectionStart) +
+    evento.data +
+    value.slice(selectionEnd);
+
+  if (novoTexto.replace(/\D/g, '').length <= 11) return;
+
+  evento.preventDefault();
+
+  if (evento.inputType === 'insertFromPaste') {
+    avisar(cpf, 'Colagem recusada. O CPF aceita no máximo 11 dígitos.');
+  }
+});
+
 function aplicarMascara() {
   const texto = cpf.value;
   const digitos = texto.replace(/\D/g, '');
-  if (/[^\d.\s-]/.test(texto) || digitos.length > 11) {
+
+  // Proteção adicional para preenchimentos automáticos.
+  if (digitos.length > 11) {
+    cpf.value = '';
+    avisar(cpf, 'O CPF aceita no máximo 11 dígitos.');
+    return;
+  }
+
+  if (/[^\d.\s-]/.test(texto)) {
     validar(cpf);
     return;
   }
-  // Preserva a posição do cursor ao corrigir um dígito no meio do CPF.
+
+  // Preserva a posição do cursor durante a edição.
   const antes = texto.slice(0, cpf.selectionStart).replace(/\D/g, '');
+
   cpf.value = Cpf.formatar(digitos);
+
   const posicao = Cpf.formatar(antes).length;
   cpf.setSelectionRange(posicao, posicao);
+
   if (digitos.length === 11) validar(cpf);
 }
 
