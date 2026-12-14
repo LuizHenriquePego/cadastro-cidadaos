@@ -1,6 +1,6 @@
 import pg from 'pg';
 import { Cadastro } from './cadastro.js';
-import { RepositorioCidadaos } from './repositorio.js';
+import { BancoIndisponivel, RepositorioCidadaos } from './repositorio.js';
 import { criarServidor } from './http.js';
 
 async function conectar() {
@@ -43,6 +43,15 @@ try {
     console.log('Aplicação disponível em http://127.0.0.1:' + porta);
   });
 } catch (erro) {
-  console.error('Falha ao iniciar o banco. Confira a conexão e as permissões.', erro.code);
+  const orientacoes = {
+    ERR_INVALID_URL: 'Confira o formato de DATABASE_URL no .env.',
+    '28P01': 'Confira o usuário e a senha do banco.',
+    '3D000': 'Confira o nome do banco na URL.',
+    '42501': 'Confira as permissões do usuário no banco.'
+  };
+  const mensagem = erro instanceof BancoIndisponivel
+    ? erro.message
+    : orientacoes[erro.code] ?? 'Confira a conexão e as permissões do banco.';
+  console.error('Falha ao iniciar.', mensagem);
   process.exit(1);
 }

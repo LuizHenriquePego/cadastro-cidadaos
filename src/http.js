@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { BancoIndisponivel } from './repositorio.js';
 import { CpfDuplicado } from './cadastro.js';
 import { ErroValidacao } from './dominio/erro-validacao.js';
 
@@ -81,6 +82,10 @@ export function criarServidor(cadastro) {
       }
       if (erro instanceof CpfDuplicado) {
         return json(res, 409, { campo: 'cpf', mensagem: erro.message });
+      }
+      if (erro instanceof BancoIndisponivel) {
+        console.error('Banco indisponível.', erro.cause?.code ?? 'Falha de conexão');
+        return json(res, 503, { mensagem: erro.message });
       }
       console.error('Erro na requisição.', erro.code ?? erro.name);
       json(res, 500, { mensagem: 'Não foi possível concluir a operação. Tente novamente.' });
