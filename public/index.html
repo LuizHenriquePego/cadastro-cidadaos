@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cadastro de cidadãos | Cívico</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/estilo.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icones" aria-hidden="true">
+    <symbol id="pessoa" viewBox="0 0 24 24">
+      <circle cx="12" cy="7" r="4"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2"/>
+    </symbol>
+    <symbol id="nova" viewBox="0 0 24 24">
+      <circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m3-14v6m-3-3h6"/>
+    </symbol>
+    <symbol id="lupa" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
+    </symbol>
+    <symbol id="cartao" viewBox="0 0 24 24">
+      <rect x="2" y="4" width="20" height="16" rx="3"/>
+      <circle cx="8.5" cy="10" r="2"/><path d="M5.5 16c0-3 6-3 6 0M15 10h4m-4 4h3"/>
+    </symbol>
+    <symbol id="ajuda" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.7 2.7 0 1 1 4.3 2.2c-1 .7-1.6 1-1.6 2.3m0 3.2v.1"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <div class="barra">
+      <div class="marca"><img src="/logo.svg" alt="" width="38" height="38">Cívico</div>
+      <button type="button" id="abrir-ajuda">
+        <svg aria-hidden="true"><use href="#ajuda"/></svg>Como usar
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="introducao">
+      <div>
+        <h1>Cadastro de cidadãos</h1>
+        <p>Cadastre ou consulte cidadãos pelo nome ou CPF.</p>
+      </div>
+      <img src="/documento.svg" alt="" width="250" height="161">
+    </div>
+
+    <div class="painel">
+      <div class="opcoes" role="group" aria-label="Escolha uma operação">
+        <button type="button" aria-controls="cadastro" aria-pressed="true">
+          <svg aria-hidden="true"><use href="#nova"/></svg>Novo cadastro
+        </button>
+        <button type="button" aria-controls="consulta" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#lupa"/></svg>Consultar cidadão
+        </button>
+      </div>
+
+      <form id="cadastro" novalidate>
+        <div>
+          <label for="nome">Nome completo <span>*</span></label>
+          <div class="entrada">
+            <svg aria-hidden="true"><use href="#pessoa"/></svg>
+            <input id="nome" name="nome" autocomplete="name" placeholder="Digite o nome completo" required maxlength="150" aria-describedby="aviso-nome">
+          </div>
+          <small id="aviso-nome" aria-live="polite"></small>
+        </div>
+        <div>
+          <label for="cpf">CPF <span>*</span></label>
+          <div class="entrada">
+            <svg aria-hidden="true"><use href="#cartao"/></svg>
+            <input id="cpf" name="cpf" autocomplete="off" inputmode="numeric" placeholder="000.000.000-00" required aria-describedby="aviso-cpf">
+          </div>
+          <small id="aviso-cpf" aria-live="polite"></small>
+        </div>
+        <button class="acao" type="submit">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Cadastrar cidadão
+        </button>
+        <div class="resultado" role="status" aria-live="polite"></div>
+      </form>
+
+      <form id="consulta" novalidate hidden>
+        <div>
+          <label for="termo">Nome ou CPF <span>*</span></label>
+          <div class="entrada">
+            <svg aria-hidden="true"><use href="#lupa"/></svg>
+            <input id="termo" name="termo" type="search" autocomplete="off" placeholder="Digite um nome ou CPF" maxlength="150" required aria-describedby="aviso-termo">
+          </div>
+          <small id="aviso-termo" aria-live="polite"></small>
+        </div>
+        <button class="acao" type="submit">
+          <svg aria-hidden="true"><use href="#lupa"/></svg>Pesquisar
+        </button>
+        <div class="resultado" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <p class="nota">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2c3 2 6 3 9 3v6c0 5-4 9-9 11-5-2-9-6-9-11V5q5 0 9-3Z"/>
+        <path d="m8.5 11.5 2.5 2.4 4.5-4.8"/>
+      </svg>
+      O CPF é validado automaticamente.
+    </p>
+  </main>
+
+  <dialog aria-labelledby="titulo-ajuda">
+    <h2 id="titulo-ajuda">Como usar o Cívico</h2>
+    <h3>Novo cadastro</h3>
+    <p>Preencha os dois campos marcados com *. Digite o nome e o sobrenome e os 11 dígitos do CPF. Clique em “Cadastrar cidadão”. Cada CPF só pode ser cadastrado uma vez.</p>
+    <h3>Consultar cidadão</h3>
+    <p>Pesquise pelo CPF completo ou por parte do nome. A busca ignora acentos e diferenças entre maiúsculas e minúsculas.</p>
+    <p>Use dados fictícios. A validação verifica os dígitos do CPF e não consulta a Receita Federal.</p>
+    <form method="dialog"><button class="acao">Entendi</button></form>
+  </dialog>
+</body>
+</html>

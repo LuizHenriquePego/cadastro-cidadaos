@@ -1,0 +1,22 @@
+{
+  "name": "cadastro-cidadaos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cadastro e consulta de cidadãos com Node.js e PostgreSQL.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/servidor.js",
+    "dev": "node --watch --env-file-if-exists=.env src/servidor.js",
+    "demo": "node src/servidor.js --demo",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}
