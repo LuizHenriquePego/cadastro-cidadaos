@@ -1,13 +1,17 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { CpfDuplicado } from './cadastro.js';
-import { ErroValidacao } from './dominio/cidadao.js';
+import { ErroValidacao } from './dominio/erro-validacao.js';
 
 const arquivos = new Map([
   ['/', ['../public/index.html', 'text/html']],
   ['/estilo.css', ['../public/estilo.css', 'text/css']],
   ['/app.js', ['../public/app.js', 'text/javascript']],
-  ['/cidadao.js', ['./dominio/cidadao.js', 'text/javascript']],
+  ['/campos.js', ['../public/campos.js', 'text/javascript']],
+  ['/formulario.js', ['../public/formulario.js', 'text/javascript']],
+  ['/dominio/cidadao.js', ['./dominio/cidadao.js', 'text/javascript']],
+  ['/dominio/cpf.js', ['./dominio/cpf.js', 'text/javascript']],
+  ['/dominio/erro-validacao.js', ['./dominio/erro-validacao.js', 'text/javascript']],
   ['/logo.svg', ['../public/logo.svg', 'image/svg+xml']],
   ['/documento.svg', ['../public/documento.svg', 'image/svg+xml']],
   ['/dm-sans.woff2', ['../public/dm-sans.woff2', 'font/woff2']]

@@ -82,3 +82,22 @@ test('busca vazia é inválida e termos inexistentes retornam a mensagem previst
     assert.deepEqual(await resposta.json(), { mensagem: 'Cidadão não encontrado' });
   }
 });
+
+test('serve os módulos da interface e do domínio sem expor arquivos internos', async () => {
+  const origem = 'http://127.0.0.1:' + servidor.address().port;
+  const modulos = [
+    '/app.js', '/campos.js', '/formulario.js',
+    '/dominio/cidadao.js', '/dominio/cpf.js', '/dominio/erro-validacao.js'
+  ];
+
+  for (const caminho of modulos) {
+    const resposta = await fetch(origem + caminho);
+    assert.equal(resposta.status, 200, caminho);
+    assert.match(resposta.headers.get('content-type'), /javascript/, caminho);
+  }
+
+  for (const caminho of ['/.env', '/src/servidor.js', '/repositorio.js']) {
+    const resposta = await fetch(origem + caminho);
+    assert.equal(resposta.status, 404, caminho);
+  }
+});

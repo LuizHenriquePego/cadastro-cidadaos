@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Cidadao, Cpf, ErroValidacao } from '../src/dominio/cidadao.js';
+import { Cidadao } from '../src/dominio/cidadao.js';
+import { Cpf } from '../src/dominio/cpf.js';
+import { ErroValidacao } from '../src/dominio/erro-validacao.js';
 
 test('normaliza o CPF e mantém zeros à esquerda', () => {
   const cpf = new Cpf('012.345.678-90');

@@ -60,17 +60,23 @@ Use somente dados de teste. O exemplo verifica os dígitos do CPF e não comprov
 
 ## Organização do código
 
-O fluxo começa em `public/app.js`. O navegador envia JSON ao servidor HTTP. A classe `Cadastro` aplica as regras de negócio e delega o acesso ao PostgreSQL ao `RepositorioCidadaos`. O servidor injeta o repositório no construtor do serviço.
+O arquivo `public/app.js` inicia os formulários de cadastro e consulta. Ambos usam a classe `Formulario` para enviar JSON ao servidor HTTP. A classe `Cadastro` aplica as regras de negócio e delega o acesso ao PostgreSQL ao `RepositorioCidadaos`. O servidor injeta o repositório no construtor do serviço.
 
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `src/servidor.js` | Conexão, composição dos objetos e inicialização |
 | `src/http.js` | Rotas, arquivos públicos, limites de entrada e respostas HTTP |
-| `src/dominio/cidadao.js` | Classes `Cidadao` e `Cpf` compartilhadas pelo navegador e pelo servidor |
+| `src/dominio/cidadao.js` | Nome completo e construção do cidadão |
+| `src/dominio/cpf.js` | Verificação dos dígitos e formatação do CPF |
+| `src/dominio/erro-validacao.js` | Indicação do campo inválido e da mensagem de erro |
 | `src/cadastro.js` | Cadastro e pesquisa |
 | `src/repositorio.js` | Tabela, consultas parametrizadas e tratamento de conflitos |
-| `public/` | Formulários, estilos, ilustrações e interação com a API |
+| `public/app.js` | Inicialização, troca de abas e ajuda |
+| `public/campos.js` | Filtros de digitação, máscara e mensagens de validação |
+| `public/formulario.js` | Envio, processamento da resposta e exibição dos registros |
 | `test/` | Testes de domínio e integração com `node:test` e PGlite |
+
+O navegador e o servidor importam as mesmas classes de domínio. O servidor valida cada cadastro mesmo que a requisição seja enviada diretamente à API.
 
 O CPF é uma chave primária textual de 11 dígitos para preservar zeros à esquerda. O banco garante a unicidade mesmo em requisições simultâneas. A coluna `nome_busca` guarda o nome em minúsculas e sem acentos para a pesquisa parcial. A exibição mantém a grafia original.
 

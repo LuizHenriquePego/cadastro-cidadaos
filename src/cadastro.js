@@ -1,4 +1,5 @@
-import { Cidadao, ErroValidacao } from './dominio/cidadao.js';
+import { Cidadao } from './dominio/cidadao.js';
+import { ErroValidacao } from './dominio/erro-validacao.js';
 
 export class CpfDuplicado extends Error {
   constructor() {
