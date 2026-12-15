@@ -99,4 +99,15 @@ export function configurarCadastro(formulario) {
   configurarEntrada(nome, /[^\p{L}\p{M}\s'’-]/u, 'Use apenas letras, espaços, hífens ou apóstrofos.');
   configurarEntrada(cpf, /[^\d.\s-]/, 'Use apenas números, pontos ou hífen no CPF.', aplicarMascara);
   cpf.addEventListener('beforeinput', limitarCpf);
+  cpf.addEventListener('beforeinput', evento => {
+    const posicao = cpf.selectionStart;
+    if (evento.isComposing || posicao !== cpf.selectionEnd) return;
+
+    // Ignora os separadores da máscara ao apagar um dígito.
+    if (evento.inputType === 'deleteContentForward' && /[.-]/.test(cpf.value[posicao])) {
+      cpf.setSelectionRange(posicao, posicao + 2);
+    } else if (evento.inputType === 'deleteContentBackward' && /[.-]/.test(cpf.value[posicao - 1])) {
+      cpf.setSelectionRange(posicao - 2, posicao);
+    }
+  });
 }
