@@ -22,12 +22,22 @@ after(async () => {
   await banco.close();
 });
 
+function endereco(rota) {
+  return 'http://127.0.0.1:' + servidor.address().port + rota;
+}
+
 function requisitar(rota, dados) {
-  const origem = 'http://127.0.0.1:' + servidor.address().port;
-  return fetch(origem + rota, {
+  return fetch(endereco(rota), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(dados)
+  });
+}
+
+function simularFalhaNoBanco(t, codigo) {
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(banco, 'query', async () => {
+    throw Object.assign(new Error('detalhe interno'), { code: codigo });
   });
 }
 
@@ -61,6 +71,7 @@ test('busca pelo CPF completo com e sem pontuação', async () => {
   await repositorio.inserir(ana);
   for (const termo of [ana.cpf, '529.982.247-25']) {
     const resposta = await requisitar('/api/consulta', { termo });
+    assert.equal(resposta.status, 200);
     assert.deepEqual(await resposta.json(), { cidadaos: [ana] });
   }
 });
@@ -70,12 +81,20 @@ test('busca parcial ignora acentos e maiúsculas e retorna todos os resultados',
   await repositorio.inserir(outra);
   await repositorio.inserir(ana);
   const resposta = await requisitar('/api/consulta', { termo: ' CLAU ' });
+  assert.equal(resposta.status, 200);
   assert.deepEqual(await resposta.json(), { cidadaos: [ana, outra] });
 });
 
-test('busca vazia é inválida e termos inexistentes retornam a mensagem prevista', async () => {
+test('rejeita consultas vazias, com tipo inválido ou mais de 150 caracteres', async () => {
+  for (const termo of [' ', null, 123, 'a'.repeat(151)]) {
+    const resposta = await requisitar('/api/consulta', { termo });
+    assert.equal(resposta.status, 400);
+    assert.equal((await resposta.json()).campo, 'termo');
+  }
+});
+
+test('termos inexistentes retornam a mensagem prevista', async () => {
   await repositorio.inserir(ana);
-  assert.equal((await requisitar('/api/consulta', { termo: ' ' })).status, 400);
   for (const termo of ['Ausente', '01234567890', '%']) {
     const resposta = await requisitar('/api/consulta', { termo });
     assert.equal(resposta.status, 404);
@@ -83,30 +102,50 @@ test('busca vazia é inválida e termos inexistentes retornam a mensagem previst
   }
 });
 
+test('consultas apenas com acentos isolados não retornam todos os cidadãos', async () => {
+  await repositorio.inserir(ana);
+  for (const termo of ['\u0301', '\u0301 \u0302']) {
+    const resposta = await requisitar('/api/consulta', { termo });
+    assert.equal(resposta.status, 404);
+    assert.deepEqual(await resposta.json(), { mensagem: 'Cidadão não encontrado' });
+  }
+});
+
+test('a página usa as imagens disponíveis em /images', async () => {
+  const pagina = await fetch(endereco('/'));
+  const html = await pagina.text();
+  assert.equal(pagina.status, 200);
+  assert.ok(html.includes('href="/images/logo.svg"'));
+
+  for (const caminho of ['/images/logo.svg', '/images/documento.svg']) {
+    assert.ok(html.includes('src="' + caminho + '"'), caminho);
+    const imagem = await fetch(endereco(caminho));
+    assert.equal(imagem.status, 200, caminho);
+    assert.match(imagem.headers.get('content-type'), /^image\/svg\+xml/, caminho);
+    assert.match(await imagem.text(), /<svg\b/, caminho);
+  }
+});
+
 test('serve os módulos da interface e do domínio sem expor arquivos internos', async () => {
-  const origem = 'http://127.0.0.1:' + servidor.address().port;
   const modulos = [
     '/app.js', '/campos.js', '/formulario.js',
     '/dominio/cidadao.js', '/dominio/cpf.js', '/dominio/erro-validacao.js'
   ];
 
   for (const caminho of modulos) {
-    const resposta = await fetch(origem + caminho);
+    const resposta = await fetch(endereco(caminho));
     assert.equal(resposta.status, 200, caminho);
     assert.match(resposta.headers.get('content-type'), /javascript/, caminho);
   }
 
   for (const caminho of ['/.env', '/src/servidor.js', '/repositorio.js']) {
-    const resposta = await fetch(origem + caminho);
+    const resposta = await fetch(endereco(caminho));
     assert.equal(resposta.status, 404, caminho);
   }
 });
 
 test('retorna 503 se o banco ficar indisponível', async t => {
-  t.mock.method(console, 'error', () => {});
-  t.mock.method(banco, 'query', async () => {
-    throw Object.assign(new Error('detalhe interno'), { code: 'ECONNREFUSED' });
-  });
+  simularFalhaNoBanco(t, 'ECONNREFUSED');
 
   for (const [rota, dados] of [
     ['/api/cidadaos', ana],
@@ -121,10 +160,7 @@ test('retorna 503 se o banco ficar indisponível', async t => {
 });
 
 test('preserva o erro 500 para falhas de SQL', async t => {
-  t.mock.method(console, 'error', () => {});
-  t.mock.method(banco, 'query', async () => {
-    throw Object.assign(new Error('detalhe interno'), { code: '42P01' });
-  });
+  simularFalhaNoBanco(t, '42P01');
 
   const resposta = await requisitar('/api/consulta', { termo: 'Ana' });
   assert.equal(resposta.status, 500);

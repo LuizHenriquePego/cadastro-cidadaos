@@ -44,13 +44,8 @@ export class Formulario {
         body: JSON.stringify(dados)
       });
       const corpo = await resposta.json();
-      if (!resposta.ok) {
-        this.resultado.textContent = corpo.campo ? '' : corpo.mensagem;
-        if (corpo.campo) avisar(this.formulario.elements[corpo.campo], corpo.mensagem);
-        return;
-      }
+      if (!resposta.ok) return this.#mostrarErro(corpo);
 
-      if (corpo.cidadao) this.formulario.reset();
       this.#mostrarRegistros(corpo);
     } catch {
       this.resultado.textContent = 'Não foi possível falar com o servidor. Tente novamente.';
@@ -62,13 +57,25 @@ export class Formulario {
     }
   }
 
+  #mostrarErro({ campo, mensagem }) {
+    if (campo) {
+      this.resultado.replaceChildren();
+      avisar(this.formulario.elements[campo], mensagem);
+    } else {
+      this.resultado.textContent = mensagem;
+    }
+  }
+
   #mostrarRegistros(dados) {
+    const cadastrou = Boolean(dados.cidadao);
+    if (cadastrou) this.formulario.reset();
+
     const titulo = document.createElement('strong');
     const lista = dados.cidadaos ?? [dados.cidadao];
     titulo.textContent = dados.mensagem ?? (lista.length === 1
       ? '1 cidadão encontrado'
       : lista.length + ' cidadãos encontrados');
-    this.resultado.classList.toggle('sucesso', Boolean(dados.cidadao));
+    this.resultado.classList.toggle('sucesso', cadastrou);
     this.resultado.replaceChildren(titulo);
 
     for (const cidadao of lista) {

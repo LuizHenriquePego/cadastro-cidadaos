@@ -13,8 +13,8 @@ const arquivos = new Map([
   ['/dominio/cidadao.js', ['./dominio/cidadao.js', 'text/javascript']],
   ['/dominio/cpf.js', ['./dominio/cpf.js', 'text/javascript']],
   ['/dominio/erro-validacao.js', ['./dominio/erro-validacao.js', 'text/javascript']],
-  ['/logo.svg', ['../public/logo.svg', 'image/svg+xml']],
-  ['/documento.svg', ['../public/documento.svg', 'image/svg+xml']],
+  ['/images/logo.svg', ['../public/images/logo.svg', 'image/svg+xml']],
+  ['/images/documento.svg', ['../public/images/documento.svg', 'image/svg+xml']],
   ['/dm-sans.woff2', ['../public/dm-sans.woff2', 'font/woff2']]
 ]);
 
@@ -48,6 +48,21 @@ async function lerDados(req) {
   return dados;
 }
 
+function responderErro(res, erro) {
+  if (erro instanceof ErroValidacao) {
+    return json(res, 400, { campo: erro.campo, mensagem: erro.message });
+  }
+  if (erro instanceof CpfDuplicado) {
+    return json(res, 409, { campo: 'cpf', mensagem: erro.message });
+  }
+  if (erro instanceof BancoIndisponivel) {
+    console.error('Banco indisponível.', erro.cause?.code ?? 'Falha de conexão');
+    return json(res, 503, { mensagem: erro.message });
+  }
+  console.error('Erro na requisição.', erro.code ?? erro.name);
+  json(res, 500, { mensagem: 'Não foi possível concluir a operação. Tente novamente.' });
+}
+
 export function criarServidor(cadastro) {
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -64,7 +79,8 @@ export function criarServidor(cadastro) {
       }
 
       if (req.method === 'POST' && caminho === '/api/cidadaos') {
-        const cidadao = await cadastro.cadastrar(await lerDados(req));
+        const dados = await lerDados(req);
+        const cidadao = await cadastro.cadastrar(dados);
         return json(res, 201, { mensagem: 'Cidadão cadastrado com sucesso!', cidadao });
       }
 
@@ -77,18 +93,7 @@ export function criarServidor(cadastro) {
 
       json(res, 404, { mensagem: 'Rota não encontrada.' });
     } catch (erro) {
-      if (erro instanceof ErroValidacao) {
-        return json(res, 400, { campo: erro.campo, mensagem: erro.message });
-      }
-      if (erro instanceof CpfDuplicado) {
-        return json(res, 409, { campo: 'cpf', mensagem: erro.message });
-      }
-      if (erro instanceof BancoIndisponivel) {
-        console.error('Banco indisponível.', erro.cause?.code ?? 'Falha de conexão');
-        return json(res, 503, { mensagem: erro.message });
-      }
-      console.error('Erro na requisição.', erro.code ?? erro.name);
-      json(res, 500, { mensagem: 'Não foi possível concluir a operação. Tente novamente.' });
+      responderErro(res, erro);
     }
   });
 }

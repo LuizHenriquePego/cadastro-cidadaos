@@ -1,6 +1,6 @@
 export class BancoIndisponivel extends Error {}
 
-const falhasDeConexao = new Set([
+const codigosDeFalha = new Set([
   'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EPIPE',
   'EHOSTUNREACH', 'ENETUNREACH', 'ENOTFOUND', 'EAI_AGAIN',
   '53300', '57P01', '57P02', '57P03'
@@ -14,8 +14,15 @@ const falhasSemCodigo = new Set([
   'timeout expired'
 ]);
 
-function normalizar(texto) {
-  return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+function normalizarNome(nome) {
+  return nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+function ehFalhaDeConexao(erro) {
+  // A classe 08 do PostgreSQL identifica falhas de conexão.
+  return codigosDeFalha.has(erro.code)
+    || String(erro.code).startsWith('08')
+    || (!erro.code && falhasSemCodigo.has(erro.message));
 }
 
 export class RepositorioCidadaos {
@@ -25,20 +32,14 @@ export class RepositorioCidadaos {
 
   async #executar(sql, parametros) {
     try {
-      return await this.banco.query(sql, parametros);
+      const resultado = await this.banco.query(sql, parametros);
+      return resultado.rows;
     } catch (erro) {
-      // A classe 08 do PostgreSQL identifica falhas de conexão.
-      const indisponivel = falhasDeConexao.has(erro.code)
-        || String(erro.code).startsWith('08')
-        || (!erro.code && falhasSemCodigo.has(erro.message));
-
-      if (indisponivel) {
-        throw new BancoIndisponivel(
-          'Banco de dados temporariamente indisponível. Tente novamente em instantes.',
-          { cause: erro }
-        );
-      }
-      throw erro;
+      if (!ehFalhaDeConexao(erro)) throw erro;
+      throw new BancoIndisponivel(
+        'Banco de dados temporariamente indisponível. Tente novamente em instantes.',
+        { cause: erro }
+      );
     }
   }
 
@@ -53,27 +54,29 @@ export class RepositorioCidadaos {
   }
 
   async inserir({ nome, cpf }) {
-    const resultado = await this.#executar(`
+    const [cidadao] = await this.#executar(`
       INSERT INTO cidadaos (nome, cpf, nome_busca) VALUES ($1, $2, $3)
       ON CONFLICT (cpf) DO NOTHING
       RETURNING nome, cpf
-    `, [nome, cpf, normalizar(nome)]);
-    return resultado.rows[0];
+    `, [nome, cpf, normalizarNome(nome)]);
+    return cidadao;
   }
 
-  async buscarPorCpf(cpf) {
-    const resultado = await this.#executar(
+  buscarPorCpf(cpf) {
+    return this.#executar(
       'SELECT nome, cpf FROM cidadaos WHERE cpf = $1', [cpf]
     );
-    return resultado.rows;
   }
 
   async buscarPorNome(nome) {
-    const resultado = await this.#executar(`
+    const termo = normalizarNome(nome).trim();
+    // O PostgreSQL encontra a string vazia em qualquer nome.
+    if (!termo) return [];
+
+    return this.#executar(`
       SELECT nome, cpf FROM cidadaos
       WHERE strpos(nome_busca, $1) > 0
       ORDER BY nome_busca, cpf
-    `, [normalizar(nome)]);
-    return resultado.rows;
+    `, [termo]);
   }
 }

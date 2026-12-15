@@ -1,4 +1,5 @@
 import { Cidadao } from './dominio/cidadao.js';
+import { Cpf } from './dominio/cpf.js';
 import { ErroValidacao } from './dominio/erro-validacao.js';
 
 export class CpfDuplicado extends Error {
@@ -25,7 +26,7 @@ export class Cadastro {
       throw new ErroValidacao('termo', 'Informe um nome ou CPF com até 150 caracteres.');
     }
     if (/^[\d.\s-]+$/.test(busca)) {
-      return this.repositorio.buscarPorCpf(busca.replace(/\D/g, ''));
+      return this.repositorio.buscarPorCpf(Cpf.extrairDigitos(busca));
     }
     return this.repositorio.buscarPorNome(busca);
   }

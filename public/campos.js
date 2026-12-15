@@ -31,7 +31,7 @@ export function validar(campo) {
 
 function aplicarMascara(campo) {
   const texto = campo.value;
-  const digitos = texto.replace(/\D/g, '');
+  const digitos = Cpf.extrairDigitos(texto);
 
   if (digitos.length > 11) {
     campo.value = '';
@@ -40,7 +40,7 @@ function aplicarMascara(campo) {
   }
 
   // Conta os dígitos à esquerda para preservar o cursor durante a edição.
-  const antes = texto.slice(0, campo.selectionStart).replace(/\D/g, '');
+  const antes = Cpf.extrairDigitos(texto.slice(0, campo.selectionStart));
   campo.value = Cpf.formatar(digitos);
   const posicao = Cpf.formatar(antes).length;
   campo.setSelectionRange(posicao, posicao);
@@ -49,15 +49,29 @@ function aplicarMascara(campo) {
 }
 
 function limitarCpf(evento) {
-  if (!evento.data || !evento.cancelable || evento.isComposing) return;
+  if (evento.defaultPrevented || !evento.data || !evento.cancelable || evento.isComposing) return;
+
   const campo = evento.target;
   const { value, selectionStart, selectionEnd } = campo;
   const texto = value.slice(0, selectionStart) + evento.data + value.slice(selectionEnd);
-  if (texto.replace(/\D/g, '').length <= 11) return;
+  if (Cpf.extrairDigitos(texto).length <= 11) return;
 
   evento.preventDefault();
   if (evento.inputType === 'insertFromPaste') {
     avisar(campo, 'Colagem recusada. O CPF aceita no máximo 11 dígitos.');
+  }
+}
+
+function ajustarExclusaoCpf(evento) {
+  const campo = evento.target;
+  const posicao = campo.selectionStart;
+  if (evento.isComposing || posicao !== campo.selectionEnd) return;
+
+  // Inclui o separador na seleção para apagar o dígito ao lado dele.
+  if (evento.inputType === 'deleteContentForward' && /[.-]/.test(campo.value[posicao])) {
+    campo.setSelectionRange(posicao, posicao + 2);
+  } else if (evento.inputType === 'deleteContentBackward' && /[.-]/.test(campo.value[posicao - 1])) {
+    campo.setSelectionRange(posicao - 2, posicao);
   }
 }
 
@@ -80,7 +94,7 @@ function configurarEntrada(campo, proibidos, mensagem, formatar) {
       return;
     }
     avisar(campo);
-    if (formatar) formatar(campo);
+    formatar?.(campo);
     anterior = campo.value;
   }
 
@@ -96,18 +110,10 @@ function configurarEntrada(campo, proibidos, mensagem, formatar) {
 
 export function configurarCadastro(formulario) {
   const { nome, cpf } = formulario.elements;
+
   configurarEntrada(nome, /[^\p{L}\p{M}\s'’-]/u, 'Use apenas letras, espaços, hífens ou apóstrofos.');
   configurarEntrada(cpf, /[^\d.\s-]/, 'Use apenas números, pontos ou hífen no CPF.', aplicarMascara);
-  cpf.addEventListener('beforeinput', limitarCpf);
-  cpf.addEventListener('beforeinput', evento => {
-    const posicao = cpf.selectionStart;
-    if (evento.isComposing || posicao !== cpf.selectionEnd) return;
 
-    // Ignora os separadores da máscara ao apagar um dígito.
-    if (evento.inputType === 'deleteContentForward' && /[.-]/.test(cpf.value[posicao])) {
-      cpf.setSelectionRange(posicao, posicao + 2);
-    } else if (evento.inputType === 'deleteContentBackward' && /[.-]/.test(cpf.value[posicao - 1])) {
-      cpf.setSelectionRange(posicao - 2, posicao);
-    }
-  });
+  cpf.addEventListener('beforeinput', limitarCpf);
+  cpf.addEventListener('beforeinput', ajustarExclusaoCpf);
 }

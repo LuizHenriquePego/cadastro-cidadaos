@@ -7,7 +7,7 @@ export class Cpf {
       throw new ErroValidacao('cpf', 'Informe os 11 dígitos do CPF.');
     }
 
-    this.numero = texto.replace(/\D/g, '');
+    this.numero = Cpf.extrairDigitos(texto);
     const base = this.numero.slice(0, 9);
     const primeiro = Cpf.#calcularDigito(base);
     const segundo = Cpf.#calcularDigito(base + primeiro);
@@ -24,6 +24,10 @@ export class Cpf {
     }
     const resto = soma % 11;
     return resto < 2 ? 0 : 11 - resto;
+  }
+
+  static extrairDigitos(texto) {
+    return texto.replace(/\D/g, '');
   }
 
   static formatar(digitos) {

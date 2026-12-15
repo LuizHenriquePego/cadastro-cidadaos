@@ -10,6 +10,18 @@ test('normaliza o CPF e mantém zeros à esquerda', () => {
   assert.equal(Cpf.formatar(cpf.numero), '012.345.678-90');
 });
 
+test('aplica a máscara conforme os dígitos do CPF são digitados', () => {
+  assert.equal(Cpf.formatar(''), '');
+  assert.equal(Cpf.formatar('012'), '012');
+  assert.equal(Cpf.formatar('0123'), '012.3');
+  assert.equal(Cpf.formatar('0123456'), '012.345.6');
+  assert.equal(Cpf.formatar('0123456789'), '012.345.678-9');
+});
+
+test('rejeita pontuação fora de posição mesmo com os 11 dígitos corretos', () => {
+  assert.throws(() => new Cpf('0123.45.678-90'), ErroValidacao);
+});
+
 test('rejeita sequências repetidas e erro em qualquer verificador', () => {
   for (const cpf of ['00000000000', '11111111111', '52998224715', '52998224724']) {
     assert.throws(() => new Cpf(cpf), ErroValidacao);
