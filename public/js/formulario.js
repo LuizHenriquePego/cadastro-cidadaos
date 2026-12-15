@@ -1,4 +1,4 @@
-import { Cpf } from './dominio/cpf.js';
+import { Cpf } from '/dominio/cpf.js';
 import { avisar, validar } from './campos.js';
 
 export class Formulario {

@@ -128,7 +128,7 @@ test('a página usa as imagens disponíveis em /images', async () => {
 
 test('serve os módulos da interface e do domínio sem expor arquivos internos', async () => {
   const modulos = [
-    '/app.js', '/campos.js', '/formulario.js',
+    '/js/app.js', '/js/campos.js', '/js/formulario.js',
     '/dominio/cidadao.js', '/dominio/cpf.js', '/dominio/erro-validacao.js'
   ];
 

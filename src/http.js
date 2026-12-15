@@ -6,16 +6,16 @@ import { ErroValidacao } from './dominio/erro-validacao.js';
 
 const arquivos = new Map([
   ['/', ['../public/index.html', 'text/html']],
-  ['/estilo.css', ['../public/estilo.css', 'text/css']],
-  ['/app.js', ['../public/app.js', 'text/javascript']],
-  ['/campos.js', ['../public/campos.js', 'text/javascript']],
-  ['/formulario.js', ['../public/formulario.js', 'text/javascript']],
+  ['/css/estilo.css', ['../public/css/estilo.css', 'text/css']],
+  ['/js/app.js', ['../public/js/app.js', 'text/javascript']],
+  ['/js/campos.js', ['../public/js/campos.js', 'text/javascript']],
+  ['/js/formulario.js', ['../public/js/formulario.js', 'text/javascript']],
   ['/dominio/cidadao.js', ['./dominio/cidadao.js', 'text/javascript']],
   ['/dominio/cpf.js', ['./dominio/cpf.js', 'text/javascript']],
   ['/dominio/erro-validacao.js', ['./dominio/erro-validacao.js', 'text/javascript']],
   ['/images/logo.svg', ['../public/images/logo.svg', 'image/svg+xml']],
   ['/images/documento.svg', ['../public/images/documento.svg', 'image/svg+xml']],
-  ['/dm-sans.woff2', ['../public/dm-sans.woff2', 'font/woff2']]
+  ['/fonts/dm-sans.woff2', ['../public/fonts/dm-sans.woff2', 'font/woff2']]
 ]);
 
 function json(res, status, dados) {

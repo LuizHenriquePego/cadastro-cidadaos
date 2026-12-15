@@ -1,6 +1,6 @@
-import { Cidadao } from './dominio/cidadao.js';
-import { Cpf } from './dominio/cpf.js';
-import { ErroValidacao } from './dominio/erro-validacao.js';
+import { Cidadao } from '/dominio/cidadao.js';
+import { Cpf } from '/dominio/cpf.js';
+import { ErroValidacao } from '/dominio/erro-validacao.js';
 
 export function avisar(campo, mensagem = '', valido = false) {
   const aviso = document.getElementById('aviso-' + campo.id);
